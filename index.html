@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CS BOMB 2.0</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #121212;
+            color: white;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px 12px 32px;
+            user-select: none;
+            transition: background-color 0.2s;
+        }
+
+        .top-header {
+            width: 100%;
+            max-width: 390px;
+            background: #181c17;
+            border: 2px solid #2e362c;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        #game-title {
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            color: #ffd166;
+            letter-spacing: 1px;
+            word-break: break-word;
+        }
+
+        .locked-creator {
+            background: #101310;
+            color: #e2e8f0;
+            border: 2px solid #353f34;
+            border-radius: 8px;
+            padding: 11px 14px;
+            font-family: inherit;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .lock-badge {
+            font-size: 11px;
+            color: #94a3b8;
+            background: #1c221d;
+            border: 1px solid #2e382f;
+            border-radius: 6px;
+            padding: 3px 7px;
+            flex-shrink: 0;
+        }
+
+        #start-btn {
+            width: 100%;
+            min-height: 64px;
+            background: #2e7d32;
+            color: #fff;
+            border: 3px solid #1b5e20;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 5px #103813;
+        }
+
+        #start-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px #103813;
+        }
+
+        #game-area {
+            width: 100%;
+            max-width: 390px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .scoreboard {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto;
+            align-items: center;
+            gap: 8px;
+            background: #1b1f1a;
+            border: 2px solid #2e352b;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .score-t { color: #ff9f43; text-align: left; }
+        .score-round { color: #e2e8f0; text-align: center; }
+        .score-ct { color: #4da6ff; text-align: right; }
+
+        #mute-btn {
+            background-color: #2b2b2b;
+            color: #ffd166;
+            border: 2px solid #444;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 8px 10px;
+            cursor: pointer;
+        }
+
+        #mute-btn.muted {
+            background-color: #6b1d1d;
+            color: #fff;
+            border-color: #b83333;
+        }
+
+        .hint {
+            width: 100%;
+            color: #9aa5b1;
+            font-size: 13px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .c4-body {
+            background-color: #3a4032;
+            border: 4px solid #22261d;
+            border-radius: 14px;
+            padding: 20px;
+            width: 100%;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8), inset 0 0 15px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .screen-container {
+            background-color: #1e241b;
+            border: 3px solid #111;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            text-align: right;
+            position: relative;
+        }
+
+        .led {
+            width: 16px;
+            height: 16px;
+            background-color: #330000;
+            border-radius: 50%;
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            box-shadow: inset 0 0 5px #000;
+        }
+
+        .led.active {
+            background-color: #ff0000;
+            box-shadow: 0 0 15px #ff0000, 0 0 30px #ff0000;
+        }
+
+        .led.defused {
+            background-color: #00ff00;
+            box-shadow: 0 0 15px #00ff00, 0 0 30px #00ff00;
+        }
+
+        #display {
+            font-size: 36px;
+            letter-spacing: 5px;
+            color: #ff3333;
+            text-shadow: 0 0 8px #ff0000;
+            min-height: 42px;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .key-btn {
+            background-color: #2b2b2b;
+            color: #f1f5f9;
+            border: 2px solid #161616;
+            border-radius: 10px;
+            font-size: 26px;
+            font-weight: bold;
+            min-height: 62px;
+            cursor: pointer;
+            box-shadow: 0 4px #111;
+            touch-action: manipulation;
+        }
+
+        .key-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px #111;
+        }
+
+        .btn-clear { background-color: #692323; }
+        .btn-enter { background-color: #235723; }
+
+        #defuse-panel {
+            margin-top: 16px;
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .kit-toggle {
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            color: #4da6ff;
+            background: #1b222c;
+            border: 1px solid #2d3d52;
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .kit-toggle input {
+            width: 22px;
+            height: 22px;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 26px;
+            background-color: #222;
+            border: 2px solid #444;
+            border-radius: 8px;
+            overflow: hidden;
+            display: none;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: #00ccff;
+            transition: width 0.05s linear;
+        }
+
+        #defuse-btn {
+            width: 100%;
+            min-height: 82px;
+            background-color: #1f5c94;
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            border: 3px solid #123657;
+            border-radius: 14px;
+            box-shadow: 0 6px #0b1e2e;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        #defuse-btn.holding {
+            background-color: #2c82cf;
+            transform: translateY(3px);
+        }
+
+        .actions-row {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .action-btn {
+            min-height: 50px;
+            border-radius: 10px;
+            border: 2px solid #3a3a3a;
+            background: #23272e;
+            color: #fff;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #status {
+            margin-top: 14px;
+            font-size: 19px;
+            font-weight: bold;
+            min-height: 28px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .exploded {
+            background-color: #ff4500 !important;
+            animation: shake 0.45s infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(2px, 1px) rotate(0deg); }
+            25% { transform: translate(-4px, 0px) rotate(1deg); }
+            50% { transform: translate(4px, 2px) rotate(-1deg); }
+            75% { transform: translate(-3px, -2px) rotate(1deg); }
+            100% { transform: translate(1px, -1px) rotate(0deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-header" id="start-screen">
+        <div id="game-title">CS BOMB 2.0</div>
+        <div class="locked-creator" aria-label="Yaratuvchi">
+            <span id="creator-label">yaratuvchi:Q.javohir</span>
+            <span class="lock-badge">LOCKED</span>
+        </div>
+        <button id="start-btn" type="button" onclick="openC4()">BOSHLASH</button>
+    </div>
+
+    <div id="game-area">
+        <div class="scoreboard">
+            <div class="score-t">T: <span id="t-score">0</span></div>
+            <div class="score-round">R#<span id="round-num">1</span></div>
+            <div class="score-ct">CT: <span id="ct-score">0</span></div>
+            <button id="mute-btn" type="button" onclick="toggleMute()">OVOZ: YONIQ</button>
+        </div>
+
+        <div class="hint">
+            Kod: <b>7355608</b> • Defuse: pastdagi katta tugma yoki <b>[E]</b>
+        </div>
+
+        <div class="c4-body" id="c4">
+            <div class="screen-container">
+                <div class="led" id="led"></div>
+                <div id="display">_______</div>
+            </div>
+
+            <div class="keypad">
+                <button class="key-btn" type="button" onclick="pressKey('1')">1</button>
+                <button class="key-btn" type="button" onclick="pressKey('2')">2</button>
+                <button class="key-btn" type="button" onclick="pressKey('3')">3</button>
+                <button class="key-btn" type="button" onclick="pressKey('4')">4</button>
+                <button class="key-btn" type="button" onclick="pressKey('5')">5</button>
+                <button class="key-btn" type="button" onclick="pressKey('6')">6</button>
+                <button class="key-btn" type="button" onclick="pressKey('7')">7</button>
+                <button class="key-btn" type="button" onclick="pressKey('8')">8</button>
+                <button class="key-btn" type="button" onclick="pressKey('9')">9</button>
+                <button class="key-btn btn-clear" type="button" onclick="clearDisplay()">C</button>
+                <button class="key-btn" type="button" onclick="pressKey('0')">0</button>
+                <button class="key-btn btn-enter" type="button" onclick="checkCode()">OK</button>
+            </div>
+        </div>
+
+        <div id="defuse-panel">
+            <label class="kit-toggle">
+                <input type="checkbox" id="hasKit"> Defuse Kit (5 soniya)
+            </label>
+            <div class="progress-container" id="progress-container">
+                <div id="progress-bar"></div>
+            </div>
+            <button id="defuse-btn" type="button">DEFUSE (Ushlab turing)</button>
+        </div>
+
+        <div id="status"></div>
+
+        <div class="actions-row">
+            <button class="action-btn" type="button" onclick="nextRound()">Keyingi raund</button>
+            <button class="action-btn" type="button" onclick="resetMatch()">Nolga</button>
+            <button class="action-btn" type="button" onclick="backToStart()">Orqaga</button>
+        </div>
+    </div>
+
+    <script>
+        const CORRECT_CODE = "7355608";
+        const LOCKED_CREATOR = Object.freeze("yaratuvchi:Q.javohir");
+        const STORAGE_KEY = "cs_bomb_2_0_match_v1";
+
+        let match = loadMatch();
+        let currentInput = "";
+        let isPlanted = false;
+        let isGameOver = false;
+        let isDefusing = false;
+        let isMuted = false;
+        let timeLeft = 40.0;
+        let beepInterval = 1000;
+        let beepTimer = null;
+        let countdownTimer = null;
+        let defuseTimer = null;
+        let defuseTickTimer = null;
+        let defuseProgress = 0;
+
+        const startScreen = document.getElementById('start-screen');
+        const gameArea = document.getElementById('game-area');
+        const creatorLabel = document.getElementById('creator-label');
+        const display = document.getElementById('display');
+        const led = document.getElementById('led');
+        const statusText = document.getElementById('status');
+        const defusePanel = document.getElementById('defuse-panel');
+        const progressContainer = document.getElementById('progress-container');
+        const progressBar = document.getElementById('progress-bar');
+        const hasKitCheckbox = document.getElementById('hasKit');
+        const defuseBtn = document.getElementById('defuse-btn');
+        const muteBtn = document.getElementById('mute-btn');
+        const body = document.body;
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function enforceCreatorLock() {
+            creatorLabel.textContent = LOCKED_CREATOR;
+        }
+
+        function loadMatch() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        round: Number(parsed.round) || 1,
+                        t: Number(parsed.t) || 0,
+                        ct: Number(parsed.ct) || 0
+                    };
+                }
+            } catch (_) {}
+            return { round: 1, t: 0, ct: 0 };
+        }
+
+        function saveMatch() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(match));
+            } catch (_) {}
+        }
+
+        function renderScoreboard() {
+            document.getElementById('round-num').textContent = match.round;
+            document.getElementById('t-score').textContent = match.t;
+            document.getElementById('ct-score').textContent = match.ct;
+        }
+
+        enforceCreatorLock();
+        renderScoreboard();
+
+        document.addEventListener('pointerdown', () => {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+        }, { once: true });
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            muteBtn.textContent = isMuted ? "OVOZ: O'CHIQ" : "OVOZ: YONIQ";
+            muteBtn.classList.toggle('muted', isMuted);
+            if (isMuted && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function playTone(freq, duration, type = 'sine', volume = 0.2) {
+            if (isMuted) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function speakCallout(text) {
+            if (isMuted || !('speechSynthesis' in window)) return;
+            const synth = window.speechSynthesis;
+            if (synth.paused) synth.resume();
+            const utter = new SpeechSynthesisUtterance(text);
+            const voices = synth.getVoices();
+            const enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+            if (enVoice) utter.voice = enVoice;
+            utter.lang = 'en-US';
+            utter.rate = 1.0;
+            utter.volume = 1.0;
+            if (synth.speaking && !synth.pending) synth.cancel();
+            synth.speak(utter);
+        }
+
+        function openC4() {
+            enforceCreatorLock();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+            startScreen.style.display = 'none';
+            gameArea.style.display = 'flex';
+            resetRoundState();
+            playTone(784, 0.12, 'triangle', 0.25);
+        }
+
+        function backToStart() {
+            clearAllTimers();
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            body.classList.remove('exploded');
+            gameArea.style.display = 'none';
+            startScreen.style.display = 'flex';
+            enforceCreatorLock();
+        }
+
+        function pressKey(num) {
+            if (isPlanted || isGameOver || currentInput.length >= 7) return;
+            playTone(1200, 0.05, 'square', 0.1);
+            currentInput += num;
+            updateDisplay();
+            if (currentInput.length === 7) checkCode();
+        }
+
+        function clearDisplay() {
+            if (isPlanted || isGameOver) return;
+            playTone(600, 0.05, 'square', 0.1);
+            currentInput = "";
+            statusText.textContent = "";
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            display.textContent = currentInput.padEnd(7, '_');
+        }
+
+        function checkCode() {
+            if (isPlanted || isGameOver) return;
+            if (currentInput === CORRECT_CODE) {
+                plantBomb();
+            } else {
+                playTone(200, 0.3, 'sawtooth', 0.3);
+                statusText.style.color = "#ff4444";
+                statusText.textContent = "XATO KOD! Portlamaydi.";
+                currentInput = "";
+                setTimeout(() => {
+                    if (!isPlanted && !isGameOver) updateDisplay();
+                }, 700);
+            }
+        }
+
+        function plantBomb() {
+            isPlanted = true;
+            statusText.style.color = "#44ff44";
+            statusText.textContent = "BOMB HAS BEEN PLANTED!";
+            defusePanel.style.display = "flex";
+            setTimeout(() => speakCallout("Bomb has been planted"), 200);
+
+            countdownTimer = setInterval(() => {
+                timeLeft -= 0.1;
+                if (timeLeft <= 0) {
+                    explode();
+                } else {
+                    display.textContent = timeLeft.toFixed(1) + "s";
+                }
+            }, 100);
+
+            setTimeout(startBeeping, 350);
+        }
+
+        function startBeeping() {
+            if (timeLeft <= 0 || isGameOver) return;
+            led.classList.add('active');
+            playTone(2500, 0.08, 'sine', 0.3);
+            setTimeout(() => led.classList.remove('active'), 80);
+
+            if (timeLeft > 20) beepInterval = 1000;
+            else if (timeLeft > 10) beepInterval = 500;
+            else if (timeLeft > 5) beepInterval = 250;
+            else if (timeLeft > 2) beepInterval = 120;
+            else beepInterval = 70;
+
+            beepTimer = setTimeout(startBeeping, beepInterval);
+        }
+
+        function startDefuse(e) {
+            if (e) e.preventDefault();
+            if (!isPlanted || isGameOver || isDefusing) return;
+
+            isDefusing = true;
+            defuseProgress = 0;
+            defuseBtn.classList.add('holding');
+            progressContainer.style.display = "block";
+            progressBar.style.width = "0%";
+            hasKitCheckbox.disabled = true;
+
+            const defuseTime = hasKitCheckbox.checked ? 5000 : 10000;
+            const step = 50;
+
+            playTone(900, 0.1, 'triangle', 0.2);
+            defuseTickTimer = setInterval(() => {
+                if (!isDefusing || isGameOver) return;
+                playTone(1450, 0.035, 'triangle', 0.14);
+            }, 220);
+
+            defuseTimer = setInterval(() => {
+                defuseProgress += step;
+                const percent = Math.min((defuseProgress / defuseTime) * 100, 100);
+                progressBar.style.width = percent + "%";
+                if (defuseProgress >= defuseTime) defuseBomb();
+            }, step);
+        }
+
+        function stopDefuse() {
+            if (!isDefusing || isGameOver) return;
+            isDefusing = false;
+            defuseBtn.classList.remove('holding');
+            clearInterval(defuseTimer);
+            clearInterval(defuseTickTimer);
+            progressContainer.style.display = "none";
+            progressBar.style.width = "0%";
+            hasKitCheckbox.disabled = false;
+        }
+
+        function clearAllTimers() {
+            clearInterval(countdownTimer);
+            clearTimeout(beepTimer);
+            clearInterval(defuseTimer);
+            clearInterval(defuseTickTimer);
+        }
+
+        function defuseBomb() {
+            isGameOver = true;
+            isDefusing = false;
+            defuseBtn.classList.remove('holding');
+            clearAllTimers();
+
+            match.ct += 1;
+            saveMatch();
+            renderScoreboard();
+
+            led.classList.remove('active');
+            led.classList.add('defused');
+            display.style.color = "#00ff00";
+            display.style.textShadow = "0 0 8px #00ff00";
+            display.textContent = "DEFUSED";
+            defusePanel.style.display = "none";
+            statusText.style.color = "#4da6ff";
+            statusText.textContent = "COUNTER-TERRORISTS WIN";
+
+            playTone(523, 0.15, 'sine', 0.3);
+            setTimeout(() => playTone(659, 0.15, 'sine', 0.3), 150);
+            setTimeout(() => playTone(784, 0.3, 'sine', 0.3), 300);
+            setTimeout(() => speakCallout("Bomb has been defused"), 350);
+        }
+
+        function explode() {
+            isGameOver = true;
+            isDefusing = false;
+            defuseBtn.classList.remove('holding');
+            clearAllTimers();
+
+            match.t += 1;
+            saveMatch();
+            renderScoreboard();
+
+            defusePanel.style.display = "none";
+            display.textContent = "BOOM!";
+            statusText.style.color = "#ff9f43";
+            statusText.textContent = "TERRORISTS WIN";
+            body.classList.add('exploded');
+
+            playTone(80, 1.5, 'sawtooth', 0.8);
+            playTone(50, 2.0, 'square', 0.6);
+            speakCallout("Terrorists win");
+
+            setTimeout(() => body.classList.remove('exploded'), 2200);
+        }
+
+        function resetRoundState() {
+            clearAllTimers();
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+            currentInput = "";
+            isPlanted = false;
+            isGameOver = false;
+            isDefusing = false;
+            timeLeft = 40.0;
+            defuseProgress = 0;
+
+            body.classList.remove('exploded');
+            led.classList.remove('active', 'defused');
+            defuseBtn.classList.remove('holding');
+            defusePanel.style.display = "none";
+            progressContainer.style.display = "none";
+            progressBar.style.width = "0%";
+            hasKitCheckbox.disabled = false;
+            hasKitCheckbox.checked = false;
+            display.style.color = "#ff3333";
+            display.style.textShadow = "0 0 8px #ff0000";
+            statusText.textContent = "";
+            updateDisplay();
+        }
+
+        function nextRound() {
+            match.round += 1;
+            saveMatch();
+            renderScoreboard();
+            resetRoundState();
+        }
+
+        function resetMatch() {
+            match = { round: 1, t: 0, ct: 0 };
+            saveMatch();
+            renderScoreboard();
+            resetRoundState();
+        }
+
+        defuseBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            defuseBtn.setPointerCapture?.(e.pointerId);
+            startDefuse(e);
+        });
+        defuseBtn.addEventListener('pointerup', stopDefuse);
+        defuseBtn.addEventListener('pointercancel', stopDefuse);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key.toLowerCase() === 'e' && !e.repeat) startDefuse();
+        });
+        document.addEventListener('keyup', (e) => {
+            if (e.key.toLowerCase() === 'e') stopDefuse();
+        });
+    </script>
+</body>
+</html>
